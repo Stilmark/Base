@@ -27,3 +27,16 @@ Each middleware must implement a `handle(): bool` method. If any returns `false`
 $router = new Router();
 $router->dispatch();
 ```
+
+## Controller Error Handler
+
+`Router::setControllerErrorHandler()` registers a callable invoked when a controller throws. The handler receives the `Throwable` and may return a custom response:
+
+```php
+Router::setControllerErrorHandler(function (\Throwable $e): array {
+    // e.g. capture to error monitoring, then return a generic body
+    return ['status' => 500, 'body' => ['error' => 'Internal Server Error']];
+});
+```
+
+If the handler throws or returns anything other than `['status' => int, 'body' => array]` (`status` optional, 100–599, default 500), the Router renders a generic `{"error":"Server Error"}` HTTP 500 response — the original exception is never exposed. With no handler registered, the default `{"error":"Server Error","message":...}` behaviour (plus `trace` under `DEV`) is unchanged.

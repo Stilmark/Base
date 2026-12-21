@@ -18,6 +18,22 @@ use JsonSerializable;
 
 class Router {
 
+    private static $controllerErrorHandler = null;
+
+    /**
+     * Register a handler invoked when a controller throws.
+     *
+     * The callable receives the Throwable and may return
+     * ['status' => int, 'body' => array] to render a custom response.
+     * If the handler throws or returns an invalid response, a generic
+     * HTTP 500 body is rendered — the original exception is never exposed.
+     * With no handler registered, the historical default is unchanged.
+     */
+    public static function setControllerErrorHandler(?callable $handler): void
+    {
+        self::$controllerErrorHandler = $handler;
+    }
+
     public static function dispatch()
     {
         // ----------------------------------------
@@ -97,6 +113,27 @@ class Router {
                     Render::json($result, 200, $prettyPrint);
 
                 } catch (Throwable $e) {
+
+                    if (self::$controllerErrorHandler !== null) {
+                        $response = null;
+                        try {
+                            $response = call_user_func(self::$controllerErrorHandler, $e);
+                        } catch (Throwable $handlerError) {
+                            // Fall through to the generic response below.
+                        }
+
+                        if (is_array($response)) {
+                            $status = $response['status'] ?? 500;
+                            $body   = $response['body'] ?? null;
+                            if (is_int($status) && $status >= 100 && $status <= 599 && is_array($body)) {
+                                Render::json($body, $status, defined('DEV') && DEV);
+                            }
+                        }
+
+                        // A registered handler that throws or returns an invalid
+                        // response must never expose the original exception.
+                        Render::json(['error' => 'Server Error'], 500);
+                    }
 
                     $error = [
                         'error'   => 'Server Error',
