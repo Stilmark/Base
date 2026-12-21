@@ -17,10 +17,10 @@ final class Logger
             self::$logPath = rtrim($logPath, '/');
             
             if (!is_dir(self::$logPath)) {
-                if (!mkdir(self::$logPath, 0775, true) && !is_dir(self::$logPath)) {
+                if (!mkdir(self::$logPath, 0770, true) && !is_dir(self::$logPath)) {
                     throw new \RuntimeException(sprintf('Log directory "%s" could not be created', self::$logPath));
                 }
-                chmod(self::$logPath, 0775);
+                chmod(self::$logPath, 0770);
             }
         }
 
@@ -66,7 +66,7 @@ final class Logger
 			$isNew = !file_exists($logFile);
 			file_put_contents($logFile, $logLine . PHP_EOL, FILE_APPEND | LOCK_EX);
 			if ($isNew) {
-				chmod($logFile, 0664);
+				chmod($logFile, 0660);
 			}
 		}
 
