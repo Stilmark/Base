@@ -7,7 +7,6 @@ define('ROOT', dirname(__DIR__));
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 use Stilmark\Base\Env;
-use Stilmark\Base\Router;
 
 Env::set('CONTROLLER_NS', 'Stilmark\\Base\\Test\\Controllers\\');
 Env::set('ROUTES_PATH', '/routes.php');

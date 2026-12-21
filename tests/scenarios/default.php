@@ -4,4 +4,6 @@
 
 require __DIR__ . '/_bootstrap.php';
 
+use Stilmark\Base\Router;
+
 Router::dispatch();

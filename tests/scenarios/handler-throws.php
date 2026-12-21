@@ -4,6 +4,8 @@
 
 require __DIR__ . '/_bootstrap.php';
 
+use Stilmark\Base\Router;
+
 Router::setControllerErrorHandler(function (\Throwable $e): array {
     throw new \RuntimeException('handler failure');
 });
